@@ -538,7 +538,7 @@ git diff | nexus claude-max headless "review this diff" --output-format json
 ```text
 nexus claude-max upgrade [VERSION | stable] [-y]
   ├─ takes the lock (one nexus --config or upgrade at a time)
-  ├─ looks up the newest version (downloads.claude.ai; x.ai/cli for grok)
+  ├─ looks up the newest version (downloads.claude.ai; x.ai/cli/unified for grok)
   ├─ pins CLAUDE_VERSION in .env ─────────── on a failure or Ctrl-C, the old pin goes back
   ├─ builds each context's image, checks `claude --version`
   ├─ lists the open sessions, asks ──► recreates every Claude persona (claude-team, claude-max)
@@ -551,7 +551,7 @@ nexus claude-max upgrade [VERSION | stable] [-y]
 tools: apt, docker CLI, node, gh, python3 (+ venv) ─► ctx-docker │ ctx-ddev (+ ddev) ─► base: user, tmux, entrypoint,
                                                                                        docker guard, compose shim, nexus-apm
 fetch ─► claude-cli  Anthropic's installer                ─┐
-      ─► grok-cli    xAI's installer                       │
+      ─► grok-cli    xAI's unified installer               │
       ─► apm-cli     PyPI, in a venv                       ├─ copied into ─► target claude │ grok
       ─► uv-bin      uv's release, sha256 pinned here      │
       ─► glab-cli    glab's release, sha256 pinned here   ─┘

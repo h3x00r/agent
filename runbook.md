@@ -25,14 +25,14 @@ A **persona** is one long-lived container with its own login, settings and histo
 - [ ] git: `git --version` (if it's missing: `sudo apt-get install git`).
 - [ ] Python 3.8 or newer: `python3 --version` (Ubuntu 20.04 has 3.8). nexus, and so `nexus --config`, runs on it, with its
       standard library only: nothing else to install.
-- [ ] About 3 GB free for Docker for the first build: `df -h /var/lib/docker` (`nexus --config` checks it too).
+- [ ] About 4 GB free for Docker for the first build: `df -h /var/lib/docker` (`nexus --config` checks it too).
 - [ ] sudo, once: `nexus --config` creates the shared scratch root `/srv/nexus-scratch` with it, since `/srv`
       is root's ([§1](#1-first-time-setup-on-a-vm)). A root in a directory of yours needs none.
 - [ ] Credentials: for Claude an Anthropic API key, a `claude setup-token` token or a Claude subscription to
       log in with; for grok an xAI API key.
 - [ ] Network for building: Docker Hub (the `debian:bookworm-slim` base), the Debian, Docker, NodeSource and
       GitHub package hosts, pkg.ddev.com (ddev context), plus claude.ai and downloads.claude.ai (Claude Code),
-      x.ai (grok), pypi.org and files.pythonhosted.org (APM), github.com and its release downloads
+      grok.com and x.ai (grok; storage.googleapis.com when x.ai does not answer), pypi.org and files.pythonhosted.org (APM), github.com and its release downloads
       (release-assets.githubusercontent.com, where uv's release redirects; older releases may still go to
       objects.githubusercontent.com), and gitlab.com (glab). `nexus-apm` reaches PyPI from inside a persona
       too, the first time it runs a version ([§6](#6-upgrade-claude-code-or-grok-apm-or-ddev)).
@@ -1177,6 +1177,17 @@ mid-task. One upgrade at a time: it shares `nexus --config`'s lock. Check: `dock
 Coming from a checkout older than `upgrade`, re-run `nexus --config` once, so the grok image tags follow
 `GROK_VERSION` (`upgrade` warns until then).
 
+grok comes from xAI's unified installer (`https://grok.com/product/build/install.sh`), the only installer Nexus
+supports:
+- A grok version is `X.Y.Z`, 2.0.0 or later. The unified feeds have no 1.x versions. `upgrade` refuses a version
+  below 2.0.0 (the old 0.x builds on the feed too), and a build with such a `GROK_VERSION` stops.
+- The channel `stable` reads `https://x.ai/cli/unified/latest`, and `alpha` reads
+  `https://x.ai/cli/unified-alpha/latest`. A version that is only on the alpha feed builds from that feed.
+- grok's runtime (about 400 MB) is in the image. The entrypoint links it into `~/.grok/runtime` of the persona,
+  and removes the runtimes of older versions there. The home volume does not grow at each version.
+- `grok update` in a persona stops with "config defines no custom channel". This is correct: the image is the
+  updater. Use `nexus <persona> upgrade`.
+
 By hand, the same for Claude: set `CLAUDE_VERSION=X.Y.Z` in `.env` (or
 `nexus --config --yes --claude-version X.Y.Z --no-build`), `nexus <persona> build` once per context, then
 `nexus <persona> restart` for every Claude persona. Left on a channel (`latest`, `stable`), a build is cached once
@@ -1585,6 +1596,7 @@ Back on the Python tools (`git checkout main`), `# persona:` lines in `compose.p
 | Symptom | Likely cause | Fix |
 |---------|--------------|-----|
 | `no personas set up yet: run …/nexus --config` | fresh checkout | run `nexus --config` |
+| Build stops: `GROK_VERSION=…: grok's unified build is 2.0.0 or later, as X.Y.Z (or latest)` | a version below 2.0.0 (1.x, 0.x) or with a suffix in `.env` | set `GROK_VERSION=latest` (or a 2.x version), then build again |
 | `no persona '<name>' (set up: …)` | typo, or not added yet | use a listed name, or add it with `nexus --config` |
 | `required variable SSH_AUTH_SOCK is missing a value` | no ssh-agent found | start one / `ssh -A`, `ssh-add`, then retry |
 | `warning: the ssh-agent at … holds no keys` | agent without your key (often gpg-agent's) | `ssh-add`, then `nexus <persona> restart` |
@@ -1717,7 +1729,7 @@ both. `.env` feeds compose, and the launcher reads `PROJECTS_ROOT`, `REGISTRY` a
 | `CLAUDE_VERSION` | no | `latest` | Claude Code build: `latest`, `stable` or `X.Y.Z`. Pins below 2.1.118 ignore the update lock |
 | `CLAUDE_TAG` | no | `CLAUDE_VERSION` | Tag of the Claude images |
 | `APM_VERSION` | no | `latest` | APM in every image: `latest` or `X.Y.Z` (PyPI's `apm-cli`, not its Python libraries); `latest` is cached once built |
-| `GROK_VERSION` | no | `latest` | Grok Build build: `latest` (newest on xAI's stable channel) or `X.Y.Z`; `upgrade` pins it |
+| `GROK_VERSION` | no | `latest` | Grok Build build: `latest` (newest on xAI's unified stable feed) or `X.Y.Z`, 2.0.0 or later; `upgrade` pins it |
 | `GROK_TAG` | no | `GROK_VERSION` | Tag of the grok images |
 | `DDEV_VERSION` | no | latest in the apt repo | ddev in ddev-context images; the VM's `ddev version` (leading `v` optional) |
 | `AGENT_CPUS` | no | `4`, capped at `nproc` by `nexus --config` | CPU limit per persona; must not exceed `nproc` |
@@ -1781,6 +1793,7 @@ Keep comments on their own lines: after an empty value, compose reads an inline 
 | (timezone) | the VM's: `/etc/localtime` is mounted, so clocks and commit times match it |
 | `AGENT_PERSONA`, `AGENT_COLOUR` | persona name and status-bar colour |
 | `DISABLE_AUTOUPDATER`, `GROK_DISABLE_AUTOUPDATER` | `1`; the Claude image also sets `DISABLE_UPDATES` and `DISABLE_INSTALLATION_CHECKS` as managed settings |
+| `GROK_PROC_PROTECTION` | `0`: other processes of the persona can read grok's `/proc` files. `nexus <persona> headless` finds a run to stop through `/proc/<pid>/environ` |
 | `CAROOT`, `NODE_EXTRA_CA_CERTS` | ddev context only: the VM's mkcert CA dir and file, so ddev, node and Claude trust `https://*.ddev.site` (`NODE_EXTRA_CA_CERTS` is empty when the launcher finds no CA) |
 | `NEXUS_PERMISSIONS` | Claude personas: `ask` or `bypass` in a session started with `--skip-bypass-permissions` or `--bypass-permissions` (in that tmux session's environment), or in that headless run; unset otherwise. Set by nexus, not by hand: the image's `claude` (`claude-mode.sh`) turns it into `--permission-mode default` or `bypassPermissions`, in front of Claude Code at `/usr/local/libexec/claude` |
 | `CLAUDE_CODE_TEAMMATE_COMMAND` | set by `claude-mode.sh` when it has a mode: `/usr/local/libexec/claude-ask` or `claude-bypass` (links to it), what an agent team's teammates start as, so they keep the session's mode |

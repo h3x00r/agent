@@ -123,7 +123,14 @@ class Flavours(unittest.TestCase):
 
     def test_pins(self):
         self.assertEqual(flavour.get("claude").image_tag, "${CLAUDE_TAG:-${CLAUDE_VERSION:-latest}}")
-        self.assertEqual(flavour.get("grok").newest_url("alpha"), "https://x.ai/cli/alpha")
+        g = flavour.get("grok")
+        self.assertEqual(g.newest_url("stable"), "https://x.ai/cli/unified/latest")
+        self.assertEqual(g.newest_url("alpha"), "https://x.ai/cli/unified-alpha/latest")
+        for v in ("2.0.6", "10.0.0", "20.1.2"):
+            self.assertRegex(v, "^(?:%s)$" % g.version)
+        for v in ("1.0.97", "0.9.1", "2.0.6-rc.1", "2.0", "02.0.6"):
+            self.assertNotRegex(v, "^(?:%s)$" % g.version)
+        self.assertRegex("2.1.401-rc.1", "^(?:%s)$" % flavour.get("claude").version)
 
 
 class Places(unittest.TestCase):

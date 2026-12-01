@@ -10,6 +10,8 @@ Pitfalls (each pinned where named):
 - grok ignores piped input next to a prompt: the prompt goes ahead of it, through --prompt-file (run.sh "a
   prompt and piped input: one stream on --prompt-file, the prompt first")
 - grok's channels are stable and alpha, so `upgrade latest` is refused for grok (golden nexus/upgrade-args)
+- grok's channels are xAI's unified feeds, unified and unified-alpha (test_domain.Flavours.test_pins), and its
+  versions start at 2.0.0, with no suffix: the unified feeds have no 1.x (golden nexus/upgrade-args)
 """
 
 
@@ -20,6 +22,8 @@ class Flavour:
     tag_var = ""
     channels = ()
     newest = ""   # a URL with {channel} in it
+    version = r"[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9._]+)?"   # a version upgrade takes
+    version_rule = "X.Y.Z"
 
     def newest_url(self, channel):
         return self.newest.replace("{channel}", channel)
@@ -56,7 +60,12 @@ class Grok(Flavour):
     pin_var = "GROK_VERSION"
     tag_var = "GROK_TAG"
     channels = ("stable", "alpha")
-    newest = "https://x.ai/cli/{channel}"
+    feeds = {"stable": "unified", "alpha": "unified-alpha"}
+    version = r"([2-9]|[1-9][0-9]+)\.[0-9]+\.[0-9]+"
+    version_rule = "X.Y.Z, 2.0.0 or later"
+
+    def newest_url(self, channel):
+        return "https://x.ai/cli/%s/latest" % self.feeds[channel]
 
     def headless_argv(self, prompt, piped, flags):
         if piped:

@@ -28,8 +28,8 @@
     | # release. Pins below 2.1.118 ignore the image's lock on `claude update`. Current versions:
     | #   curl -fsSL https://downloads.claude.ai/claude-code-releases/latest   (or …/stable)
     | CLAUDE_VERSION=2.1.401
-    | # Grok Build (xAI's installer): an exact X.Y.Z, or latest (the newest on its stable channel), cached once
-    | # built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/stable
+    | # Grok Build (xAI's unified installer): an exact X.Y.Z (2.0.0 or later), or latest (the newest on its stable
+    | # feed), cached once built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/unified/latest
     | GROK_VERSION=latest
     | # APM (Agent Package Manager, in both flavours), from PyPI's apm-cli: an exact X.Y.Z, or latest.
     | # As with Claude, a pin bump re-runs only the APM stage and latest is cached once built. Current version:

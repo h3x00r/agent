@@ -24,6 +24,32 @@ PERSONA="${AGENT_PERSONA:-agent}"
 COLOUR="${AGENT_COLOUR:-colour240}"
 ROOT="${PROJECTS_ROOT:-$HOME}"
 
+# grok's runtime (the grok image only): unpacked in the image, /opt/grok/.grok/runtime/<hash>, one per version.
+# grok looks for it in ~/.grok/runtime/<hash> and unpacks a copy of its own there when it is missing (~400 MB in
+# the home volume, again at each version), so a link to the image's takes its place; grok writes only its lock
+# and marker files next to it. What is there for another <hash> (an older version's copy, link or files) goes.
+# It runs first, before anything can start grok; a copy whose lock a grok holds (an unpack going on) is left alone.
+link_grok_runtime() {
+  local img=/opt/grok/.grok/runtime home="$HOME/.grok/runtime" src h e ok=0
+  [[ -d $img ]] || return 0
+  mkdir -p "$home" || return 1
+  for src in "$img"/*/; do
+    src=${src%/} h=${src##*/}
+    [[ -d $src ]] || continue
+    [[ -L $home/$h && $(readlink "$home/$h") == "$src" ]] && continue
+    if [[ -e $home/.lock-$h ]] && ! flock -n "$home/.lock-$h" true; then ok=1; continue; fi
+    rm -rf "${home:?}/$h" && ln -s "$src" "$home/$h" && [[ -L $home/$h ]] || ok=1
+  done
+  for e in "$home"/* "$home"/.lock-* "$home"/.host-*; do
+    [[ -e $e || -L $e ]] || continue
+    h=${e##*/} h=${h#.lock-} h=${h#.host-} h=${h%%@*}
+    [[ -d $img/$h ]] || rm -rf "$e" || ok=1
+  done
+  return $ok
+}
+link_grok_runtime || echo "[$PERSONA] couldn't link grok's runtime into $HOME/.grok/runtime: grok unpacks a copy there" >&2
+
+
 start_server() {
   tmux new-session -d -s main -n shell -c "$ROOT"
   # Persona identity in the status bar: you always know which persona (and VM) you're typing into.

@@ -9,7 +9,7 @@ from scen import NO_LINK, before_personas_json, case, images, move_lines, set_fi
 
 # Fake image ids, so ${id:7:12} (the short id upgrade prints for an untagged image) reads as one.
 OLD = "sha256:" + "a" * 64        # Claude Code 2.1.300, at local/agent-claude-docker:latest
-GROK_OLD = "sha256:" + "b" * 64   # grok 0.9.0, at local/agent-grok-docker:latest
+GROK_OLD = "sha256:" + "b" * 64   # grok 2.0.0, at local/agent-grok-docker:latest
 LOOSE = "sha256:" + "c" * 64      # an image a rebuild left without a tag, under a stopped peer
 LOOSE_RUN = "sha256:" + "d" * 64  # the same, under a running peer
 PREV = "sha256:" + "e" * 64       # local/agent-claude-docker:2.1.400, built by an earlier upgrade
@@ -125,6 +125,8 @@ def _(sb):
     # grok's channels are stable and alpha: latest, the .env template's value for GROK_VERSION, is neither.
     sb.run("nexus", "g1", "upgrade", "latest")
     sb.run("nexus", "g1", "upgrade", "2.1")
+    sb.run("nexus", "g1", "upgrade", "1.0.97", label="nexus g1 upgrade 1.0.97  (grok's unified feeds start at 2.0.0)")
+    sb.run("nexus", "g1", "upgrade", "2.0.6-rc.1", label="nexus g1 upgrade 2.0.6-rc.1  (no suffix for grok)")
     set_field(sb, "c1", "flavour", "other")
     sb.run("nexus", "c1", "upgrade", "2.1.400", label="nexus c1 upgrade 2.1.400  (flavour=other, by hand)")
     sb.run("nexus", "c1", "upgrade", "-x", label="nexus c1 upgrade -x  (flavour=other: the option first)")
@@ -153,11 +155,11 @@ def _(sb):
            label="nexus c1 upgrade 2.1.400 -y  (CLAUDE_VERSION exported, empty)")
     sb.run("nexus", "c1", "upgrade", "1.2", env={"CLAUDE_VERSION": ""},
            label="nexus c1 upgrade 1.2  (the same: the pin is checked before the version)")
-    sb.run("nexus", "g1", "upgrade", "0.9.1", "-y", env={"GROK_VERSION": ""},
-           label="nexus g1 upgrade 0.9.1 -y  (GROK_VERSION exported, empty)")
+    sb.run("nexus", "g1", "upgrade", "2.0.1", "-y", env={"GROK_VERSION": ""},
+           label="nexus g1 upgrade 2.0.1 -y  (GROK_VERSION exported, empty)")
     # The other flavour's pin is no matter: the upgrade goes ahead (and the fake sees GROK_VERSION).
-    sb.run("nexus", "c1", "upgrade", "2.1.400", "-y", env={"GROK_VERSION": "0.9.0"},
-           label="nexus c1 upgrade 2.1.400 -y  (GROK_VERSION=0.9.0 exported)")
+    sb.run("nexus", "c1", "upgrade", "2.1.400", "-y", env={"GROK_VERSION": "2.0.0"},
+           label="nexus c1 upgrade 2.1.400 -y  (GROK_VERSION=2.0.0 exported)")
 
 
 @case("nexus/upgrade-lock")
@@ -251,7 +253,7 @@ def _(sb):
     peers(sb)
     templates(sb)
     old_claude(sb)
-    image(sb, GROK_REPO + ":latest", GROK_OLD, "grok 0.9.0")
+    image(sb, GROK_REPO + ":latest", GROK_OLD, "grok 2.0.0")
     sb.container("c1", image=OLD, sessions=sessions(sb))
     sb.container("c2", state="exited", image=OLD)
     sb.container("g1", image=GROK_OLD)
@@ -445,8 +447,8 @@ def _(sb):
     sb.run("nexus", "c1", "upgrade", "2.1.400", "-y", label="nexus c1 upgrade 2.1.400 -y  (the image is always :latest)")
     # A .env from before upgrade had GROK_TAG=latest: for grok that is the same warning.
     edit(sb, "a/.env", "#GROK_TAG=\n", "GROK_TAG=latest\n")
-    world(sb, built_version="grok 0.9.1")
-    sb.run("nexus", "g1", "upgrade", "0.9.1", "-y", label="nexus g1 upgrade 0.9.1 -y  (GROK_TAG=latest in .env)")
+    world(sb, built_version="grok 2.0.1")
+    sb.run("nexus", "g1", "upgrade", "2.0.1", "-y", label="nexus g1 upgrade 2.0.1 -y  (GROK_TAG=latest in .env)")
 
 
 # --- a registry, grok ----------------------------------------------------------------------------------
@@ -475,15 +477,15 @@ def _(sb):
     # A grok persona: GROK_VERSION, grok --version, every grok persona; the Claude one is no peer.
     personas(sb, "c1:claude:docker", "g1:grok:docker", "g2:grok:docker", extra=("--ssh", "g1:new", "--ssh", "g2:none"))
     templates(sb, g2=GROK_REPO + ":{grok_tag}")
-    image(sb, GROK_REPO + ":latest", GROK_OLD, "grok 0.9.0")
+    image(sb, GROK_REPO + ":latest", GROK_OLD, "grok 2.0.0")
     old_claude(sb)
     sb.container("g1", image=GROK_OLD, sessions=sessions(sb))
     sb.container("g2", state="exited", image=GROK_OLD)
     sb.container("c1", image=OLD)
-    world(sb, built_version="grok 0.9.1")
-    sb.run("nexus", "g1", "upgrade", "0.9.1", "-y")
-    world(sb, built_version="grok 0.9.0")
-    sb.run("nexus", "g2", "upgrade", "0.9.2", "-y", label="nexus g2 upgrade 0.9.2 -y  (the image has grok 0.9.0)")
+    world(sb, built_version="grok 2.0.1")
+    sb.run("nexus", "g1", "upgrade", "2.0.1", "-y")
+    world(sb, built_version="grok 2.0.0")
+    sb.run("nexus", "g2", "upgrade", "2.0.2", "-y", label="nexus g2 upgrade 2.0.2 -y  (the image has grok 2.0.0)")
 
 
 @case("nexus/upgrade-crlf-personas")

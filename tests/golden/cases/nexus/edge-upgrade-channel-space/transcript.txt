@@ -9,4 +9,4 @@ rc: 1
 --- stdout
 (empty)
 --- stderr
-nexus: upgrade: 'stable alpha' is neither a version (X.Y.Z) nor a channel of grok (stable alpha)
+nexus: upgrade: 'stable alpha' is neither a version (X.Y.Z, 2.0.0 or later) nor a channel of grok (stable alpha)

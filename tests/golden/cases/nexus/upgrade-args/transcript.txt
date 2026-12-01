@@ -57,20 +57,32 @@ rc: 1
 --- stdout
 (empty)
 --- stderr
-nexus: upgrade: 'latest' is neither a version (X.Y.Z) nor a channel of grok (stable alpha)
+nexus: upgrade: 'latest' is neither a version (X.Y.Z, 2.0.0 or later) nor a channel of grok (stable alpha)
 ## run 11: nexus g1 upgrade 2.1  [pipe]
 rc: 1
 --- stdout
 (empty)
 --- stderr
-nexus: upgrade: '2.1' is neither a version (X.Y.Z) nor a channel of grok (stable alpha)
-## run 12: nexus c1 upgrade 2.1.400  (flavour=other, by hand)  [pipe]
+nexus: upgrade: '2.1' is neither a version (X.Y.Z, 2.0.0 or later) nor a channel of grok (stable alpha)
+## run 12: nexus g1 upgrade 1.0.97  (grok's unified feeds start at 2.0.0)  [pipe]
+rc: 1
+--- stdout
+(empty)
+--- stderr
+nexus: upgrade: '1.0.97' is neither a version (X.Y.Z, 2.0.0 or later) nor a channel of grok (stable alpha)
+## run 13: nexus g1 upgrade 2.0.6-rc.1  (no suffix for grok)  [pipe]
+rc: 1
+--- stdout
+(empty)
+--- stderr
+nexus: upgrade: '2.0.6-rc.1' is neither a version (X.Y.Z, 2.0.0 or later) nor a channel of grok (stable alpha)
+## run 14: nexus c1 upgrade 2.1.400  (flavour=other, by hand)  [pipe]
 rc: 1
 --- stdout
 (empty)
 --- stderr
 nexus: <A>/personas.json persona 'c1' has flavour 'other', not claude or grok: fix it
-## run 13: nexus c1 upgrade -x  (flavour=other: the option first)  [pipe]
+## run 15: nexus c1 upgrade -x  (flavour=other: the option first)  [pipe]
 rc: 1
 --- stdout
 (empty)

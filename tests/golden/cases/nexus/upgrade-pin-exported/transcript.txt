@@ -16,13 +16,13 @@ rc: 1
 (empty)
 --- stderr
 nexus: CLAUDE_VERSION is exported in this shell and beats <A>/.env: unset it, then upgrade
-## run 4: nexus g1 upgrade 0.9.1 -y  (GROK_VERSION exported, empty)  [pipe]
+## run 4: nexus g1 upgrade 2.0.1 -y  (GROK_VERSION exported, empty)  [pipe]
 rc: 1
 --- stdout
 (empty)
 --- stderr
 nexus: GROK_VERSION is exported in this shell and beats <A>/.env: unset it, then upgrade
-## run 5: nexus c1 upgrade 2.1.400 -y  (GROK_VERSION=0.9.0 exported)  [pipe]
+## run 5: nexus c1 upgrade 2.1.400 -y  (GROK_VERSION=2.0.0 exported)  [pipe]
 rc: 0
 --- stdout
 nexus: claude for c1: latest -> 2.1.400

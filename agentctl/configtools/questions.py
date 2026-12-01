@@ -20,7 +20,7 @@ from agentctl.domain import persona as rules
 from agentctl.domain import telemetry as tele
 from agentctl.domain.persona import Persona
 
-MIN_FREE_GB = 3
+MIN_FREE_GB = 4
 
 FLAVOURS = ["claude   Claude Code (Anthropic)", "grok     Grok Build (xAI)"]
 CONTEXTS = ["ddev     ddev projects: ddev inside, sharing the VM's ddev state and mkcert CA",

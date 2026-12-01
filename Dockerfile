@@ -169,21 +169,39 @@ RUN mkdir -p /etc/claude-code/managed-settings.d \
  && printf '%s\n' '{"env": {"DISABLE_UPDATES": "1", "DISABLE_AUTOUPDATER": "1", "DISABLE_INSTALLATION_CHECKS": "1"}}' \
       > /etc/claude-code/managed-settings.d/10-agent-image.json
 
-# --- Grok Build: xAI's installer ---------------------------------------------------------
-# It writes to $HOME/.grok, so HOME points at /opt/grok, the tree that is copied on.
-# GROK_VERSION = latest (the newest on xAI's stable channel) | X.Y.Z[-suffix]; the installer rejects a
-# malformed one and an unknown one fails the download. Like CLAUDE_VERSION, a bump re-runs only this stage.
+# --- Grok Build: xAI's unified installer -------------------------------------------------
+# https://grok.com/product/build/install.sh, the only grok installer Nexus supports. It writes to $HOME/.grok, so
+# HOME points at /opt/grok, the tree that is copied on: .grok/bin/grok and agent -> agent-host ->
+# ../downloads/agent-host-<version>-<platform>, and grok's runtime (node and the rest, ~390 MB) unpacked in
+# .grok/runtime/<hash>/. The runtime stays in the image: the entrypoint links it into each persona's
+# ~/.grok/runtime, where grok would unpack a copy of its own (~400 MB a version) otherwise. The installer's other
+# files (logs, docs, its [cli] channel in config.toml, the ~/.local/bin links, a PATH line in .bashrc) go.
+# grok trusts a runtime only while its .unpacked list ("size mtime-in-ns path" a file) matches the files. An image
+# layer keeps mtimes to the second only, so each file's mtime is cut to its second and the list written again.
+# GROK_VERSION = latest (the newest on the stable feed) | X.Y.Z, 2.0.0 or later (no 1.x on the unified feeds;
+# their old 0.x builds are refused too).
+# A version only on the alpha feed comes from there. Like CLAUDE_VERSION, a bump re-runs only this stage.
 FROM fetch AS grok-cli
 SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
 ARG GROK_VERSION=latest
 WORKDIR /tmp
-RUN v="${GROK_VERSION#v}" \
+RUN v="${GROK_VERSION#v}" b=/opt/grok/.grok \
  && if [ "$v" = latest ]; then v=""; fi \
- && curl -fsSL -o grok-install.sh https://x.ai/cli/install.sh \
- && HOME=/opt/grok bash grok-install.sh ${v:+"$v"} \
- && chmod -R a+rX /opt/grok \
- && test -x /opt/grok/.grok/bin/grok \
- && { [ -z "$v" ] || /opt/grok/.grok/bin/grok --version | grep -qF "$v"; }
+ && { [ -z "$v" ] || printf '%s\n' "$v" | grep -Eqx '([2-9]|[1-9][0-9]+)\.[0-9]+\.[0-9]+' \
+      || { echo "GROK_VERSION=$GROK_VERSION: grok's unified build is 2.0.0 or later, as X.Y.Z (or latest)" >&2; exit 1; }; } \
+ && curl -fsSL -o grok-install.sh https://grok.com/product/build/install.sh \
+ && if ! HOME=/opt/grok bash grok-install.sh ${v:+"$v"}; then \
+      [ -n "$v" ] && HOME=/opt/grok GROK_CHANNEL=alpha bash grok-install.sh "$v"; fi \
+ && HOME=/opt/grok "$b/bin/agent-host" local-admission unpack </dev/null >/dev/null \
+ && set -- "$b"/runtime/*/ && [ "$#" = 1 ] && [ -f "$1.unpacked" ] \
+ && while read -r size _ path; do \
+      t=$(stat -c %Y "$1$path") && touch -h -d "@$t" "$1$path" && printf '%s %s000000000 %s\n' "$size" "$t" "$path"; \
+    done < "$1.unpacked" > /tmp/unpacked && mv /tmp/unpacked "$1.unpacked" \
+ && rm -rf "$b/logs" "$b/docs" "$b/config.toml" "$b/agent_id" "$b"/runtime/.lock-* "$b"/runtime/.host-* \
+      /opt/grok/.local /opt/grok/.bashrc /opt/grok/.profile \
+ && chmod -R a+rX,go-w /opt/grok \
+ && test -x "$b/bin/agent-host" && test -x "$b/bin/grok" && test -x "$b/bin/agent" \
+ && { [ -z "$v" ] || [ "$("$b/bin/grok" --version | awk '{print $2}')" = "$v" ]; }
 
 # --- APM (Agent Package Manager): Microsoft's PyPI package -------------------------------
 # Its release binary needs glibc 2.38 and bookworm has 2.36, so apm-cli goes into a venv on python3.
@@ -264,7 +282,7 @@ COPY --from=grok-cli /opt/grok /opt/grok
 COPY --from=apm-cli /opt/apm /opt/apm
 COPY --from=uv-bin /opt/uv/uv /opt/uv/uvx /usr/local/bin/
 COPY --from=glab-cli /opt/glab/bin/glab /usr/local/bin/glab
-# xAI's installer links grok and agent into ~/.grok/bin; on PATH under the same names.
+# xAI's installer links grok and agent (both agent-host) into ~/.grok/bin; on PATH under the same names.
 # glab answers git's https://gitlab.com credential asks, through glab-credential (as the claude stage below says).
 RUN ln -s /opt/grok/.grok/bin/grok /usr/local/bin/grok \
  && ln -s /opt/grok/.grok/bin/agent /usr/local/bin/agent \

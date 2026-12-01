@@ -39,10 +39,10 @@ rc: 1
 --- stdout
 (empty)
 --- stderr
-nexus: can't look up the newest grok at https://x.ai/cli/stable
+nexus: can't look up the newest grok at https://x.ai/cli/unified/latest
 ## run 8: nexus g1 upgrade alpha  [pipe]
 rc: 1
 --- stdout
 (empty)
 --- stderr
-nexus: can't look up the newest grok at https://x.ai/cli/alpha
+nexus: can't look up the newest grok at https://x.ai/cli/unified-alpha/latest

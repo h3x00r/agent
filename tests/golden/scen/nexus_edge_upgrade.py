@@ -376,7 +376,8 @@ def _(sb):
     personas(sb, "c1:claude:docker", "g1:grok:docker", extra=("--ssh", "g1:new"))
     templates(sb)
     Releases(sb, {LATEST: (200, b" 2.1.400\r\n", 0, b""), STABLE: (404, b"no\n", 0, b""),
-                  "x.ai/cli/stable": (200, b"", 0, b""), "x.ai/cli/alpha": (200, b"<html>0.9.1</html>\n", 0, b"")})
+                  "x.ai/cli/unified/latest": (200, b"", 0, b""),
+                  "x.ai/cli/unified-alpha/latest": (200, b"<html>2.0.1</html>\n", 0, b"")})
     sb.run("nexus", "c1", "upgrade", "-y", label="nexus c1 upgrade -y  (latest: ' 2.1.400\\r\\n')")
     sb.run("nexus", "c1", "upgrade", "stable", label="nexus c1 upgrade stable  (404)")
     sb.run("nexus", "g1", "upgrade", label="nexus g1 upgrade  (stable: empty)")

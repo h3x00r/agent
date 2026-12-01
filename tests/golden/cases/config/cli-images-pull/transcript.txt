@@ -23,7 +23,7 @@ config: warning: couldn't check personas/grok.toml (no python3 for it here, nor 
 rc: 1
 --- stdout
 nexus --config: setting up <A>
-  Only 2 GB is free for Docker (<S>/docker-root); a pull from scratch needs about 3 GB, and a full disk
+  Only 2 GB is free for Docker (<S>/docker-root); a pull from scratch needs about 4 GB, and a full disk
   fails it halfway, often as apt's "At least one invalid signature was encountered".
   Free space first: `docker system df` shows what's used; `docker builder prune` and `docker image prune` free it.
 -- pulling the image of every persona; one that is already up to date takes seconds

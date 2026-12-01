@@ -79,6 +79,9 @@ services:
       # The Claude image already locks updates (managed settings); this also covers pins too old for that.
       DISABLE_AUTOUPDATER: "1"
       GROK_DISABLE_AUTOUPDATER: "1" # grok's own switch; its updates would only pile up in ~/.grok/downloads
+      # grok keeps its /proc files from the user's other processes when this is on (a remote switch can turn it on):
+      # nexus's headless kill finds a run through /proc/<pid>/environ, so it stays off.
+      GROK_PROC_PROTECTION: "0"
       # The Docker guard, which the entrypoint starts: on, what the persona creates with docker is labelled as its
       # own, and it can stop or remove only what is; off (DOCKER_GUARD=off in .env), docker reaches the socket as is.
       NEXUS_DOCKER_GUARD: "${DOCKER_GUARD:-on}"

@@ -24,7 +24,7 @@ What next?
   7) launcher  link nexus into a directory on your PATH
   8) images    build (or pull) the image of every persona
   9) quit
-  Only 1 GB is free for Docker (<S>/docker-root); a build from scratch needs about 3 GB, and a full disk
+  Only 1 GB is free for Docker (<S>/docker-root); a build from scratch needs about 4 GB, and a full disk
   fails it halfway, often as apt's "At least one invalid signature was encountered".
   Free space first: `docker system df` shows what's used; `docker builder prune` and `docker image prune` free it.
 images: skipped for lack of disk space; after freeing some, run: <A>/nexus c1 build
