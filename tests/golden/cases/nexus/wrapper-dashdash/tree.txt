@@ -1,3 +1,0 @@
-+ scratch/c1  d 755
-+ scratch/g1  d 755
-+ w/plink  l <P>

@@ -19,7 +19,7 @@ class Plan(unittest.TestCase):
         with open(os.path.join(REPO, "Dockerfile")) as f:
             self.assertEqual(update.image_inputs(f.read()),
                              {"Dockerfile": "", "compose.yml": "", "tmux.conf": "", "entrypoint.sh": "",
-                              "claude-mode.sh": "claude", "grok-mode.sh": "grok", "image/docker-guard.py": "",
+                              "claude-mode.sh": "claude", "image/docker-guard.py": "",
                               "image/docker-compose-persona.py": "", "image/nexus-apm": "",
                               "image/glab-credential": ""})
 
