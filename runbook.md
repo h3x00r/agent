@@ -1181,6 +1181,7 @@ grok comes from xAI's unified installer (`https://grok.com/product/build/install
 supports:
 - A grok version is `X.Y.Z`, 2.0.0 or later. The unified feeds have no 1.x versions. `upgrade` refuses a version
   below 2.0.0 (the old 0.x builds on the feed too), and a build with such a `GROK_VERSION` stops.
+  `nexus --update` changes such a `GROK_VERSION` in `.env` to `latest` for you, before it builds.
 - The channel `stable` reads `https://x.ai/cli/unified/latest`, and `alpha` reads
   `https://x.ai/cli/unified-alpha/latest`. A version that is only on the alpha feed builds from that feed.
 - grok's runtime (about 400 MB) is in the image. The entrypoint links it into `~/.grok/runtime` of the persona,
@@ -1410,7 +1411,15 @@ It does three things, in this order:
 
    Each message says what to do.
 2. **Rewrite the generated files.** The newly pulled code runs `nexus --config --yes --no-build --no-link`, which
-   keeps every setting.
+   keeps every setting. Before that, it repairs settings that the new Nexus no longer accepts, and writes one
+   line for each change:
+   - a `GROK_VERSION` in `.env` that the grok image can't build (grok 1.x, which xAI no longer ships, or a
+     version with a suffix) becomes `latest`, so the build gets grok 2.x;
+   - a `wrapper` key in `personas.json` (the grok wrapper, which Nexus no longer has) is removed. The old file
+     stays as `personas.json.bak`. The copies `personas/<name>.wrapper.md` are deleted.
+
+   A `GROK_VERSION` exported in your shell is stronger than `.env`. If the image can't build it, the update stops
+   before it changes anything: unset it, then run `nexus --update` again.
 3. **Offer to apply it.** It lists what applying the update takes and asks once:
    - the images to build (or pull, with a registry), when the Dockerfile, `compose.yml` or a file the Dockerfile
      copies in changed;
@@ -1596,7 +1605,8 @@ Back on the Python tools (`git checkout main`), `# persona:` lines in `compose.p
 | Symptom | Likely cause | Fix |
 |---------|--------------|-----|
 | `no personas set up yet: run …/nexus --config` | fresh checkout | run `nexus --config` |
-| Build stops: `GROK_VERSION=…: grok's unified build is 2.0.0 or later, as X.Y.Z (or latest)` | a version below 2.0.0 (1.x, 0.x) or with a suffix in `.env` | set `GROK_VERSION=latest` (or a 2.x version), then build again |
+| Build stops: `GROK_VERSION=…: grok's unified build is 2.0.0 or later, as X.Y.Z (or latest)` | a version below 2.0.0 (1.x, 0.x) or with a suffix in `.env` | `nexus --update` sets it to `latest` for you; or set `GROK_VERSION=latest` (or a 2.x version) by hand, then build again |
+| `nexus: GROK_VERSION=… is exported in this shell, and it is stronger than …/.env. …` | your shell exports a grok version that the grok image can't build | `unset GROK_VERSION` (and remove it from your shell's start files), then `nexus --update` again |
 | `no persona '<name>' (set up: …)` | typo, or not added yet | use a listed name, or add it with `nexus --config` |
 | `required variable SSH_AUTH_SOCK is missing a value` | no ssh-agent found | start one / `ssh -A`, `ssh-add`, then retry |
 | `warning: the ssh-agent at … holds no keys` | agent without your key (often gpg-agent's) | `ssh-add`, then `nexus <persona> restart` |

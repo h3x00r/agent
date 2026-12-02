@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 import tempfile
@@ -5,7 +6,7 @@ import unittest
 
 from agentctl.core.errors import NexusError
 from agentctl.domain.persona import Persona
-from agentctl.nexus import update
+from agentctl.nexus import carry, update
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -182,3 +183,71 @@ def proc_ok():
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Carry(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.d)
+        os.mkdir(os.path.join(self.d, "personas"))
+        self.said = []
+
+    def put(self, name, text):
+        with open(os.path.join(self.d, name), "w") as f:
+            f.write(text)
+
+    def get(self, name):
+        with open(os.path.join(self.d, name)) as f:
+            return f.read()
+
+    def test_pins(self):
+        for v in ("", "latest", "2.0.6", "v2.0.6", "10.1.0"):
+            self.assertFalse(carry.unbuildable(v), v)
+        for v in ("1.0.97", "v1.0.98", "0.1.7567", "2.0.7-rc1", "2.0", "stable"):
+            self.assertTrue(carry.unbuildable(v), v)
+
+    def test_pin_set_to_latest_once(self):
+        self.put(".env", "# GROK_VERSION=latest\nGROK_VERSION=\"1.0.97\"\nAPM_VERSION=0.36.1\n")
+        env = os.path.join(self.d, ".env")
+        os.chmod(env, 0o600)
+        ino = os.stat(env).st_ino
+        carry.run(self.d, self.said.append, env={})
+        self.assertEqual(self.get(".env"), "# GROK_VERSION=latest\nGROK_VERSION=latest\nAPM_VERSION=0.36.1\n")
+        self.assertEqual((os.stat(env).st_ino, os.stat(env).st_mode & 0o777), (ino, 0o600))
+        self.assertEqual(len(self.said), 1)
+        self.assertIn("GROK_VERSION=1.0.97", self.said[0])
+        carry.run(self.d, self.said.append, env={})
+        self.assertEqual(len(self.said), 1)
+        self.assertEqual(sorted(os.listdir(self.d)), [".env", "personas"])     # no temp file left
+
+    def test_exported_pin_refused_before_any_change(self):
+        self.put(".env", "GROK_VERSION=1.0.97\n")
+        with self.assertRaises(NexusError) as c:
+            carry.run(self.d, self.said.append, env={"GROK_VERSION": "1.0.97"})
+        self.assertIn("exported in this shell", c.exception.message)
+        self.assertEqual(self.get(".env"), "GROK_VERSION=1.0.97\n")
+        carry.run(self.d, self.said.append, env={"GROK_VERSION": "2.0.6"})     # one it builds: fine
+        self.assertEqual(self.get(".env"), "GROK_VERSION=latest\n")
+
+    def test_wrapper_key_and_copies(self):
+        self.put("personas.json", '{"version": 1, "personas": {"grok": {"flavour": "grok", "wrapper": "/w/a.md"}, '
+                                  '"lad": {"flavour": "claude"}}}')
+        self.put("personas/grok.wrapper.md", "x")
+        self.put("personas/grok.wrapper.md.bak", "x")
+        self.put("personas/grok.notes.md", "x")
+        carry.run(self.d, self.said.append, env={})
+        data = json.loads(self.get("personas.json"))
+        self.assertEqual(data, {"version": 1, "personas": {"grok": {"flavour": "grok"}, "lad": {"flavour": "claude"}}})
+        self.assertIn('"wrapper"', self.get("personas.json.bak"))
+        self.assertEqual(sorted(os.listdir(os.path.join(self.d, "personas"))), ["grok.notes.md"])
+        self.assertEqual(len(self.said), 2)
+        self.assertIn("grok: Nexus no longer has the grok wrapper; its key (/w/a.md)", self.said[0])
+        carry.run(self.d, self.said.append, env={})
+        self.assertEqual(len(self.said), 2)
+
+    def test_bad_json(self):
+        for text in ('{"personas": {"a": {"wrapper": 1}, "a": {}}}', "{", "[]", '{"personas": []}'):
+            self.put("personas.json", text)
+            carry.run(self.d, self.said.append, env={})
+            self.assertEqual(self.get("personas.json"), text)
+        self.assertEqual(self.said, [])

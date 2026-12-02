@@ -222,6 +222,13 @@ class Lock(unittest.TestCase):
                 lock.take(f)
             self.assertEqual(c.exception.message, "%s: Not a directory" % f)
 
+    @unittest.skipUnless(shutil.which("flock"), "no flock(1) here")
+    def test_a_second_take_in_one_process(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue(lock.take(d))
+            self.assertTrue(lock.take(d + "/."))         # the same directory, by another name: still ours
+            self.assertNotEqual(subprocess.call(["flock", "-n", d, "true"]), 0)    # and held
+
 
 class Proc(unittest.TestCase):
     def test_signal_exit_codes_are_the_shells(self):
