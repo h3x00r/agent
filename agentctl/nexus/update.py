@@ -15,7 +15,9 @@ kept in update.json until it is done.
      service that changed: `nexus NAME restart` in its notes), and git diff gives what it can't see: an image
      input (image_inputs()) means building that image; a file a container reads only when it starts
      (read_at_start()) means a restart. Both are added to what is still to do, and the record saved at HEAD.
-     No new commit: config doesn't run, and only what is still to do is offered.
+     No new commit: config doesn't run, and only what is still to do is offered. Before all of this, carry.run()
+     repairs what a later Nexus no longer takes (a grok 1.x pin in .env, a wrapper key in personas.json), each
+     change said, so that the config run and the builds don't stop on it.
   4. What is due now: each image still to build; each running persona whose restart is still to do and that
      hasn't started since it was asked for ("at"), or whose container runs an older image than its tag now names
      (Docker's own answer, so a build that changed nothing restarts no one). A stopped persona is let off: its
@@ -26,8 +28,8 @@ kept in update.json until it is done.
      Each build and restart done comes off the record as it is done, so a run cut short offers only the rest.
 
 Pitfalls (each pinned where named):
-- the apply runs in a new process, the pulled code: an exec, never an import after the merge, and never config
-  in a process that holds the lock already (flock on a second fd of one process is refused)
+- the apply runs in a new process, the pulled code: an exec, never an import after the merge. The apply takes the
+  lock for carry.run(), and the config run in it takes it again: lock.take() is true in the process that holds it
   (run.sh "a change to apply: pulled, then applied by the code just pulled (nexus --config in it, then the plan)")
 - declined is kept: the next run, with nothing new to pull, offers it again (run.sh "declined, then nexus
   --update again: nothing new, and the same plan offered again")
@@ -55,6 +57,7 @@ import time
 from agentctl.core import dotenv, lock, proc
 from agentctl.core.errors import Exit, NexusError
 from agentctl.domain import scratch
+from agentctl.nexus import carry
 from agentctl.nexus.context import Context, checkout, is_socket
 from agentctl.nexus.upgrade import _ask
 
@@ -325,14 +328,17 @@ class Apply:
             if bases:
                 self.say("nexus: no personas set up here yet, so nothing to apply: %s/nexus --config sets them up" % a)
             return 0
+        # What a later Nexus doesn't take any more (a grok 1.x pin, a wrapper key), repaired first, under the lock
+        # that nexus --config below takes again (lock.take: a second take in one process is true).
+        if not lock.take(a):
+            die("nexus --config or an upgrade is running in %s; let it finish first" % a)
+        carry.run(a, self.say)
         if bases:
             personas, registry = self.account(bases)
         else:
             if not self.rec.get("build") and not self.rec.get("restart"):
                 self.save({}, {})       # a first run here starts the record at HEAD
                 return 0
-            if not lock.take(a):
-                die("nexus --config or an upgrade is running in %s; let it finish first" % a)
             personas = Context(self.out, a).personas()
             registry = os.environ.get("REGISTRY") or dotenv.get(os.path.join(a, ".env"), "REGISTRY") or "local"
         return self.offer(personas, "build" if registry == "local" else "pull", earlier=not bases)
