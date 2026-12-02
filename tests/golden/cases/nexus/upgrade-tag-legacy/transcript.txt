@@ -7,12 +7,12 @@ nexus: done; c1 run 2.1.400 (Claude Code)
 --- stderr
  c1 Built  done
 nexus: warning: local/agent-claude-docker:latest is still tagged latest: re-run <A>/nexus --config once, and the tags follow CLAUDE_VERSION from then on
-## run 2: nexus g1 upgrade 0.9.1 -y  (GROK_TAG=latest in .env)  [pipe]
+## run 2: nexus g1 upgrade 2.0.1 -y  (GROK_TAG=latest in .env)  [pipe]
 rc: 0
 --- stdout
-nexus: grok for g1: latest -> 0.9.1
-nexus: GROK_VERSION=0.9.1 in <A>/.env; grok 0.9.1 in: local/agent-grok-docker:latest 
-nexus: done; g1 run grok 0.9.1
+nexus: grok for g1: latest -> 2.0.1
+nexus: GROK_VERSION=2.0.1 in <A>/.env; grok 2.0.1 in: local/agent-grok-docker:latest 
+nexus: done; g1 run grok 2.0.1
 --- stderr
  g1 Built  done
 nexus: warning: local/agent-grok-docker:latest is still tagged latest: re-run <A>/nexus --config once, and the tags follow GROK_VERSION from then on

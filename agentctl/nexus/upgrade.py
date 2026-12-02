@@ -36,7 +36,6 @@ from agentctl.core.errors import Exit, Interrupted, NexusError
 from agentctl.domain import flavour as flavours
 from agentctl.nexus.context import is_socket
 
-VERSION = r"[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9._]+)?"
 
 
 def die(msg):
@@ -215,10 +214,11 @@ class Upgrade:
             if body is None:
                 die("can't look up the newest %s at %s" % (self.cli, url))
             version = re.sub(r"[ \t\n\r\f\v]", "", body.replace(b"\0", b"").decode("utf-8", "surrogateescape"))
-            if not re.fullmatch(VERSION, version):
+            if not re.fullmatch(fl.version, version):
                 die("%s gave '%s', not a version" % (url, version))
-        elif not re.fullmatch(VERSION, version):
-            die("upgrade: '%s' is neither a version (X.Y.Z) nor a channel of %s (%s)" % (want, self.cli, " ".join(channels)))
+        elif not re.fullmatch(fl.version, version):
+            die("upgrade: '%s' is neither a version (%s) nor a channel of %s (%s)"
+                % (want, fl.version_rule, self.cli, " ".join(channels)))
 
         # What the peers and their image names run now.
         peers, builders, own = self.peers()

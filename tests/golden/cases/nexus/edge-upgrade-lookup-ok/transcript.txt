@@ -17,13 +17,13 @@ rc: 1
 --- stdout
 (empty)
 --- stderr
-nexus: https://x.ai/cli/stable gave '', not a version
+nexus: https://x.ai/cli/unified/latest gave '', not a version
 ## run 4: nexus g1 upgrade alpha  (html)  [pipe]
 rc: 1
 --- stdout
 (empty)
 --- stderr
-nexus: https://x.ai/cli/alpha gave '<html>0.9.1</html>', not a version
+nexus: https://x.ai/cli/unified-alpha/latest gave '<html>2.0.1</html>', not a version
 ## run 5: grep ^CLAUDE_VERSION= <A>/.env  [pipe]
 rc: 0
 --- stdout

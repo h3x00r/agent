@@ -36,8 +36,8 @@ REGISTRY=local
 # channel is resolved once and then cached: `nexus <persona> build --no-cache` to move to a newer
 # release. Pins below 2.1.118 ignore the image's lock on `claude update`. Current versions:
 #   curl -fsSL https://downloads.claude.ai/claude-code-releases/latest   (or …/stable)
-# Grok Build (xAI's installer): an exact X.Y.Z, or latest (the newest on its stable channel), cached once
-# built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/stable
+# Grok Build (xAI's unified installer): an exact X.Y.Z (2.0.0 or later), or latest (the newest on its stable
+# feed), cached once built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/unified/latest
 GROK_VERSION=latest
 # APM (Agent Package Manager, in both flavours), from PyPI's apm-cli: an exact X.Y.Z, or latest.
 # As with Claude, a pin bump re-runs only the APM stage and latest is cached once built. Current version:
@@ -120,8 +120,8 @@ REGISTRY=local
 # channel is resolved once and then cached: `nexus <persona> build --no-cache` to move to a newer
 # release. Pins below 2.1.118 ignore the image's lock on `claude update`. Current versions:
 #   curl -fsSL https://downloads.claude.ai/claude-code-releases/latest   (or …/stable)
-# Grok Build (xAI's installer): an exact X.Y.Z, or latest (the newest on its stable channel), cached once
-# built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/stable
+# Grok Build (xAI's unified installer): an exact X.Y.Z (2.0.0 or later), or latest (the newest on its stable
+# feed), cached once built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/unified/latest
 GROK_VERSION=latest
 # APM (Agent Package Manager, in both flavours), from PyPI's apm-cli: an exact X.Y.Z, or latest.
 # As with Claude, a pin bump re-runs only the APM stage and latest is cached once built. Current version:
@@ -204,8 +204,8 @@ REGISTRY=local
 # channel is resolved once and then cached: `nexus <persona> build --no-cache` to move to a newer
 # release. Pins below 2.1.118 ignore the image's lock on `claude update`. Current versions:
 #   curl -fsSL https://downloads.claude.ai/claude-code-releases/latest   (or …/stable)
-# Grok Build (xAI's installer): an exact X.Y.Z, or latest (the newest on its stable channel), cached once
-# built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/stable
+# Grok Build (xAI's unified installer): an exact X.Y.Z (2.0.0 or later), or latest (the newest on its stable
+# feed), cached once built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/unified/latest
 GROK_VERSION=latest
 # APM (Agent Package Manager, in both flavours), from PyPI's apm-cli: an exact X.Y.Z, or latest.
 # As with Claude, a pin bump re-runs only the APM stage and latest is cached once built. Current version:
@@ -288,8 +288,8 @@ REGISTRY=local
 # channel is resolved once and then cached: `nexus <persona> build --no-cache` to move to a newer
 # release. Pins below 2.1.118 ignore the image's lock on `claude update`. Current versions:
 #   curl -fsSL https://downloads.claude.ai/claude-code-releases/latest   (or …/stable)
-# Grok Build (xAI's installer): an exact X.Y.Z, or latest (the newest on its stable channel), cached once
-# built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/stable
+# Grok Build (xAI's unified installer): an exact X.Y.Z (2.0.0 or later), or latest (the newest on its stable
+# feed), cached once built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/unified/latest
 GROK_VERSION=latest
 # APM (Agent Package Manager, in both flavours), from PyPI's apm-cli: an exact X.Y.Z, or latest.
 # As with Claude, a pin bump re-runs only the APM stage and latest is cached once built. Current version:
@@ -372,8 +372,8 @@ REGISTRY=local
 # channel is resolved once and then cached: `nexus <persona> build --no-cache` to move to a newer
 # release. Pins below 2.1.118 ignore the image's lock on `claude update`. Current versions:
 #   curl -fsSL https://downloads.claude.ai/claude-code-releases/latest   (or …/stable)
-# Grok Build (xAI's installer): an exact X.Y.Z, or latest (the newest on its stable channel), cached once
-# built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/stable
+# Grok Build (xAI's unified installer): an exact X.Y.Z (2.0.0 or later), or latest (the newest on its stable
+# feed), cached once built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/unified/latest
 GROK_VERSION=latest
 # APM (Agent Package Manager, in both flavours), from PyPI's apm-cli: an exact X.Y.Z, or latest.
 # As with Claude, a pin bump re-runs only the APM stage and latest is cached once built. Current version:
@@ -457,8 +457,8 @@ REGISTRY=local
 # channel is resolved once and then cached: `nexus <persona> build --no-cache` to move to a newer
 # release. Pins below 2.1.118 ignore the image's lock on `claude update`. Current versions:
 #   curl -fsSL https://downloads.claude.ai/claude-code-releases/latest   (or …/stable)
-# Grok Build (xAI's installer): an exact X.Y.Z, or latest (the newest on its stable channel), cached once
-# built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/stable
+# Grok Build (xAI's unified installer): an exact X.Y.Z (2.0.0 or later), or latest (the newest on its stable
+# feed), cached once built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/unified/latest
 GROK_VERSION=latest
 # APM (Agent Package Manager, in both flavours), from PyPI's apm-cli: an exact X.Y.Z, or latest.
 # As with Claude, a pin bump re-runs only the APM stage and latest is cached once built. Current version:
@@ -543,8 +543,8 @@ REGISTRY=local
 # channel is resolved once and then cached: `nexus <persona> build --no-cache` to move to a newer
 # release. Pins below 2.1.118 ignore the image's lock on `claude update`. Current versions:
 #   curl -fsSL https://downloads.claude.ai/claude-code-releases/latest   (or …/stable)
-# Grok Build (xAI's installer): an exact X.Y.Z, or latest (the newest on its stable channel), cached once
-# built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/stable
+# Grok Build (xAI's unified installer): an exact X.Y.Z (2.0.0 or later), or latest (the newest on its stable
+# feed), cached once built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/unified/latest
 GROK_VERSION=latest
 # APM (Agent Package Manager, in both flavours), from PyPI's apm-cli: an exact X.Y.Z, or latest.
 # As with Claude, a pin bump re-runs only the APM stage and latest is cached once built. Current version:
@@ -628,8 +628,8 @@ REGISTRY=local
 # channel is resolved once and then cached: `nexus <persona> build --no-cache` to move to a newer
 # release. Pins below 2.1.118 ignore the image's lock on `claude update`. Current versions:
 #   curl -fsSL https://downloads.claude.ai/claude-code-releases/latest   (or …/stable)
-# Grok Build (xAI's installer): an exact X.Y.Z, or latest (the newest on its stable channel), cached once
-# built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/stable
+# Grok Build (xAI's unified installer): an exact X.Y.Z (2.0.0 or later), or latest (the newest on its stable
+# feed), cached once built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/unified/latest
 GROK_VERSION=latest
 # APM (Agent Package Manager, in both flavours), from PyPI's apm-cli: an exact X.Y.Z, or latest.
 # As with Claude, a pin bump re-runs only the APM stage and latest is cached once built. Current version:
@@ -713,8 +713,8 @@ REGISTRY=local\r
 # channel is resolved once and then cached: `nexus <persona> build --no-cache` to move to a newer\r
 # release. Pins below 2.1.118 ignore the image's lock on `claude update`. Current versions:\r
 #   curl -fsSL https://downloads.claude.ai/claude-code-releases/latest   (or …/stable)\r
-# Grok Build (xAI's installer): an exact X.Y.Z, or latest (the newest on its stable channel), cached once\r
-# built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/stable\r
+# Grok Build (xAI's unified installer): an exact X.Y.Z (2.0.0 or later), or latest (the newest on its stable\r
+# feed), cached once built like a Claude channel. Current version:  curl -fsSL https://x.ai/cli/unified/latest\r
 GROK_VERSION=latest\r
 # APM (Agent Package Manager, in both flavours), from PyPI's apm-cli: an exact X.Y.Z, or latest.\r
 # As with Claude, a pin bump re-runs only the APM stage and latest is cached once built. Current version:\r
