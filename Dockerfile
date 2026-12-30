@@ -178,6 +178,7 @@ RUN mkdir -p /etc/claude-code/managed-settings.d \
 # files (logs, docs, its [cli] channel in config.toml, the ~/.local/bin links, a PATH line in .bashrc) go.
 # grok trusts a runtime only while its .unpacked list ("size mtime-in-ns path" a file) matches the files. An image
 # layer keeps mtimes to the second only, so each file's mtime is cut to its second and the list written again.
+# The unpack command is `agent-host unpack`; early 2.0 builds (2.0.6) have it as `local-admission unpack` only.
 # GROK_VERSION = latest (the newest on the stable feed) | X.Y.Z, 2.0.0 or later (no 1.x on the unified feeds;
 # their old 0.x builds are refused too).
 # A version only on the alpha feed comes from there. Like CLAUDE_VERSION, a bump re-runs only this stage.
@@ -192,7 +193,8 @@ RUN v="${GROK_VERSION#v}" b=/opt/grok/.grok \
  && curl -fsSL -o grok-install.sh https://grok.com/product/build/install.sh \
  && if ! HOME=/opt/grok bash grok-install.sh ${v:+"$v"}; then \
       [ -n "$v" ] && HOME=/opt/grok GROK_CHANNEL=alpha bash grok-install.sh "$v"; fi \
- && HOME=/opt/grok "$b/bin/agent-host" local-admission unpack </dev/null >/dev/null \
+ && { HOME=/opt/grok "$b/bin/agent-host" agent-host unpack </dev/null >/dev/null \
+      || HOME=/opt/grok "$b/bin/agent-host" local-admission unpack </dev/null >/dev/null; } \
  && set -- "$b"/runtime/*/ && [ "$#" = 1 ] && [ -f "$1.unpacked" ] \
  && while read -r size _ path; do \
       t=$(stat -c %Y "$1$path") && touch -h -d "@$t" "$1$path" && printf '%s %s000000000 %s\n' "$size" "$t" "$path"; \
